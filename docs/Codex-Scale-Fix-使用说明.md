@@ -102,6 +102,8 @@ Codex++ 是第三方项目，不属于 OpenAI 官方软件。是否安装取决�
 
 ```text
 Codex-Scale-Fix-Intel.dmg
+下载地址：https://github.com/AigcLan/CodexPlusScaleFix/releases/tag/CodexPlusScaleFix-v1.0.0-mac-x64
+
 ```
 
 然后把：

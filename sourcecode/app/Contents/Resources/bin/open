@@ -1,0 +1,61 @@
+#!/bin/zsh
+set -u
+
+real_open="${CODEX_SCALE_FIX_OPEN_REAL:-/usr/bin/open}"
+scale_factor="${CODEX_SCALE_FIX_FACTOR:-2}"
+extra_args_string="${CODEX_SCALE_FIX_EXTRA_ARGS:---use-angle=gl --disable-zero-copy --disable-gpu-memory-buffer-compositor-resources}"
+extra_args=()
+
+if [ -n "$extra_args_string" ]; then
+  extra_args=(${=extra_args_string})
+fi
+
+needs_scale_fix=0
+has_scale_fix=0
+has_app_args=0
+previous_arg=""
+
+for arg in "$@"; do
+  case "$arg" in
+    --force-device-scale-factor|--force-device-scale-factor=*)
+      has_scale_fix=1
+      ;;
+    --args|-args)
+      has_app_args=1
+      ;;
+  esac
+
+  if [ "$previous_arg" = "-a" ] || [ "$previous_arg" = "--application" ]; then
+    case "$arg" in
+      Codex|Codex.app|/Applications/Codex.app)
+        needs_scale_fix=1
+        ;;
+    esac
+  fi
+
+  case "$arg" in
+    /Applications/Codex.app|*/Codex.app)
+      needs_scale_fix=1
+      ;;
+  esac
+
+  previous_arg="$arg"
+done
+
+if [ "$needs_scale_fix" -eq 1 ]; then
+  injected_args=()
+  if [ "$has_scale_fix" -eq 0 ] && [ -n "$scale_factor" ] && [ "$scale_factor" != "auto" ]; then
+    injected_args+=("--force-device-scale-factor=$scale_factor")
+  fi
+  injected_args+=("${extra_args[@]}")
+
+  if [ "${#injected_args[@]}" -gt 0 ]; then
+    if [ "$has_app_args" -eq 1 ]; then
+      exec "$real_open" "$@" "${injected_args[@]}"
+    else
+      exec "$real_open" "$@" --args "${injected_args[@]}"
+    fi
+  fi
+fi
+
+exec "$real_open" "$@"
